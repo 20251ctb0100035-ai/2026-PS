@@ -1,21 +1,31 @@
 /*
- * Disciplina: 2026-PS
- * Projeto   : bibliotech
- * Arquivo   : Leitor.java
- * Autor     : Anthony Pagani
- * Descricao : Leitor E UM TIPO DE Usuario: herda nome, matricula e entrar().
+- Disciplina: 2026-PS
+- Projeto   : bibliotech
+- Arquivo   : Leitor.java
+- Autor     : Anthony Pagani
+- Descricao : Leitor E UM TIPO DE Usuario: herda nome, matricula e entrar().
  */ 
 public class Leitor extends Usuario {
 
     // So o que a caixa Leitor acrescenta. Nome e matricula ja vem de Usuario.
     private int limiteEmprestimos;
     private int livrosEmMaos;   // nao estava na caixa: o codigo pediu
+    private int id;
 
 
     public Leitor(String nome, String matricula, int limiteEmprestimos) {
         super(nome, matricula); // primeiro a parte de Usuario, depois a de Leitor
         this.limiteEmprestimos = limiteEmprestimos;
         this.livrosEmMaos = 0;
+    }
+
+    public Leitor(int id, String nome, String matricula, int limiteEmprestimos) {
+        this(nome, matricula, limiteEmprestimos);
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
     }
 
     public int getLimiteEmprestimos() {
