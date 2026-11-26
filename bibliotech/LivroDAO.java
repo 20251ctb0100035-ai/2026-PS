@@ -49,6 +49,7 @@ public class LivroDAO {
              PreparedStatement comando = conexao.prepareStatement(sql)) {
 
             comando.setInt(1, id);
+
             return comando.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -74,6 +75,7 @@ public class LivroDAO {
                 l.setCapa(rs.getString("capa"));
                 lista.add(l);
             }
+
             return lista;
 
         } catch (SQLException e) {
@@ -89,6 +91,7 @@ public class LivroDAO {
              PreparedStatement comando = conexao.prepareStatement(sql)) {
 
             comando.setString(1, "%" + titulo + "%");
+
             try (ResultSet rs = comando.executeQuery()) {
                 while (rs.next()) {
                     Livro l = new Livro(
@@ -101,10 +104,11 @@ public class LivroDAO {
                     lista.add(l);
                 }
             }
+
             return lista;
 
         } catch (SQLException e) {
-            throw new PersistenciaException("Não foi possível buscar os livros.", e);
+            throw new PersistenciaException("Não foi possível consultar os livros.", e);
         }
     }
 
@@ -115,6 +119,7 @@ public class LivroDAO {
              PreparedStatement comando = conexao.prepareStatement(sql)) {
 
             comando.setInt(1, id);
+
             try (ResultSet rs = comando.executeQuery()) {
                 if (rs.next()) {
                     Livro l = new Livro(
@@ -127,10 +132,11 @@ public class LivroDAO {
                     return l;
                 }
             }
+
             return null;
 
         } catch (SQLException e) {
-            throw new PersistenciaException("Não foi possível buscar o livro por ID.", e);
+            throw new PersistenciaException("Não foi possível consultar os livros.", e);
         }
     }
 
@@ -142,6 +148,7 @@ public class LivroDAO {
 
             comando.setString(1, caminhoCapa);
             comando.setInt(2, id);
+
             return comando.executeUpdate() > 0;
 
         } catch (SQLException e) {

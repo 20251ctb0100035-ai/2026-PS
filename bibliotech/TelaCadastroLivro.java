@@ -1,53 +1,82 @@
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-public class TelaCadastroLivro extends JFrame {
-    public TelaCadastroLivro(TelaBiblioteca telaPrincipal) {
-        setTitle("BiblioTech - Novo Livro");
-        setSize(360, 260);
-        setLocationRelativeTo(telaPrincipal);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+public class TelaCadastroLivro extends JDialog {
 
-        JPanel p = new JPanel(new GridLayout(4, 2, 8, 8));
-        p.setBackground(new Color(240, 244, 248));
-        p.setBorder(new EmptyBorder(16, 16, 16, 16));
+    private final LivroDAO dao = new LivroDAO();
 
-        JTextField campoTitulo = new JTextField();
-        JTextField campoAutor = new JTextField();
-        JTextField campoAno = new JTextField();
-        JButton btnSalvar = new JButton("Salvar");
-        btnSalvar.setBackground(new Color(30, 58, 138));
-        btnSalvar.setForeground(Color.WHITE);
+    private final JTextField campoTitulo = new JTextField(24);
+    private final JTextField campoAutor = new JTextField(24);
+    private final JTextField campoAno = new JTextField(6);
 
-        p.add(new JLabel("Título:")); p.add(campoTitulo);
-        p.add(new JLabel("Autor:"));  p.add(campoAutor);
-        p.add(new JLabel("Ano:"));    p.add(campoAno);
-        p.add(new JLabel());          p.add(btnSalvar);
-        setContentPane(p);
+    public TelaCadastroLivro(Frame dono) {
 
-        btnSalvar.addActionListener(e -> {
-            try {
+        super(dono, "BiblioTech - Novo livro", true);
+
+        setLayout(new GridLayout(4, 2, 8, 8));
+
+        add(new JLabel("Titulo:"));
+        add(campoTitulo);
+        add(new JLabel("Autor:"));
+        add(campoAutor);
+        add(new JLabel("Ano:"));
+        add(campoAno);
+
+        JButton botaoSalvar = new JButton("Salvar");
+        JButton botaoCancelar = new JButton("Cancelar");
+
+        add(botaoSalvar);
+        add(botaoCancelar);
+
+        botaoSalvar.addActionListener(e -> salvar());
+        botaoCancelar.addActionListener(e -> dispose());
+
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        pack();
+        setLocationRelativeTo(dono);
+    }
+
+    private void salvar() {
+        try {
             String titulo = campoTitulo.getText().trim();
             String autor = campoAutor.getText().trim();
-            int ano = Integer.parseInt(campoAno.getText().trim());
 
-            ValidadorLivro.validar(titulo, autor, ano);
+            int ano = Integer.parseInt(
+                    campoAno.getText().trim()
+            );
 
-            LivroDAO dao = new LivroDAO();
-            dao.adicionarLivro(titulo, autor, ano);
+            ValidadorLivro.validar(
+                    titulo, autor, ano
+            );
 
-            JOptionPane.showMessageDialog(this, "Livro cadastrado com sucesso!");
-            telaPrincipal.carregarLivros(); // atualiza a tabela da TelaBiblioteca
-            dispose(); // fecha a janela de cadastro
+            boolean salvou = dao.adicionarLivro(
+                    titulo, autor, ano
+            );
 
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "O ano deve ser um número inteiro.");
-        } catch (LivroInvalidoException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        } catch (PersistenciaException ex) {
-            JOptionPane.showMessageDialog(this, "Não foi possível salvar o livro no banco.");
+            if (salvou) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Livro cadastrado."
+                );
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Nao foi possivel salvar o livro.",
+                        "Erro",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "O ano deve ser um numero inteiro."
+            );
+        } catch (LivroInvalidoException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage()
+            );
         }
-        });
     }
 }
